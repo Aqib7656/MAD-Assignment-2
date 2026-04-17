@@ -1,14 +1,14 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { PRODUCTS } from '../../src/data/mockData';
 import { useStore } from '../../src/store/useStore';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
-  const product = PRODUCTS.find(p => p.id === id);
+  const PRODUCTS = useStore(state => state.products);
   const { addToCart, toggleFavorite, favorites } = useStore();
+  const product = PRODUCTS.find(p => p.id === id);
 
   if (!product) return <View style={styles.container}><Text>Product not found.</Text></View>;
 

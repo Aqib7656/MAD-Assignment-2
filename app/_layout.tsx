@@ -3,11 +3,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useStore } from '../src/store/useStore';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
   const cart = useStore(state => state.cart);
+  const fetchMenu = useStore(state => state.fetchMenu);
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    fetchMenu();
+  }, []);
   
   const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const showFab = cartItemCount > 0 && pathname !== '/cart' && pathname !== '/checkout';

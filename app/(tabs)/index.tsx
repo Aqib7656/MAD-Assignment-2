@@ -1,6 +1,5 @@
 import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, TextInput } from 'react-native';
 import { useStore } from '../../src/store/useStore';
-import { CATEGORIES, PRODUCTS } from '../../src/data/mockData';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -8,6 +7,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function Home() {
   const user = useStore(state => state.user);
+  const PRODUCTS = useStore(state => state.products);
+  const CATEGORIES = useStore(state => state.categories);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 

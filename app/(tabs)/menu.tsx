@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
-import { CATEGORIES, PRODUCTS } from '../../src/data/mockData';
 import { useStore } from '../../src/store/useStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 
 export default function Menu() {
   const { category } = useLocalSearchParams();
+  const PRODUCTS = useStore(state => state.products);
+  const CATEGORIES = useStore(state => state.categories);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const router = useRouter();
 

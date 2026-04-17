@@ -11,25 +11,58 @@ export default function Checkout() {
   const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   
   const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'cod'>('card');
   const [card, setCard] = useState('');
   const [expiry, setExpiry] = useState('');
   const [cvv, setCvv] = useState('');
+  const user = useStore(state => state.user);
 
-  const handlePay = () => {
-    if (!address || !card || !expiry || !cvv) {
-      if (typeof window !== 'undefined' && window.alert) window.alert('Please fill out all payment details.');
-      else Alert.alert('Error', 'Please fill out all payment details.');
+  const handlePay = async () => {
+    if (!address) {
+      if (typeof window !== 'undefined' && window.alert) window.alert('Please enter your delivery address.');
+      else Alert.alert('Error', 'Please enter your delivery address.');
+      return;
+    }
+
+    if (paymentMethod === 'card' && (!card || !expiry || !cvv)) {
+      if (typeof window !== 'undefined' && window.alert) window.alert('Please fill out all card details.');
+      else Alert.alert('Error', 'Please fill out all card details.');
       return;
     }
     
-    if (typeof window !== 'undefined' && window.alert) {
-      window.alert(`Payment Successful!\n$${(total + 5.99).toFixed(2)} charged to card ending in ${card.slice(-4) || 'XXXX'}`);
-      clearCart();
-      router.replace('/(tabs)');
-    } else {
-      Alert.alert('Payment Successful!', `$${(total + 5.99).toFixed(2)} charged to card ending in ${card.slice(-4) || 'XXXX'}`, [
-        { text: 'Done', onPress: () => { clearCart(); router.replace('/(tabs)'); } }
-      ]);
+    const message = paymentMethod === 'card' 
+      ? `Payment Successful!\n$${(total + 5.99).toFixed(2)} charged to card ending in ${card.slice(-4) || 'XXXX'}`
+      : `Order Placed Successfully!\n$${(total + 5.99).toFixed(2)} will be collected on delivery.`;
+
+    try {
+      // API call to the PostgreSQL backend
+      const response = await fetch('http://localhost:5000/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user?.id || null, // Allow guest users
+          total: total + 5.99,
+          items: cart,
+          address,
+          paymentMethod,
+          cardLast4: paymentMethod === 'card' ? card.slice(-4) : null
+        })
+      });
+
+      if (!response.ok) throw new Error('API Error');
+
+      if (typeof window !== 'undefined' && window.alert) {
+        window.alert(message);
+        clearCart();
+        router.replace('/(tabs)');
+      } else {
+        Alert.alert('Success!', message, [
+          { text: 'Done', onPress: () => { clearCart(); router.replace('/(tabs)'); } }
+        ]);
+      }
+    } catch (err) {
+      if (typeof window !== 'undefined' && window.alert) window.alert('Failed to connect to the backend server.');
+      else Alert.alert('Error', 'Failed to connect to the backend server.');
     }
   };
 
@@ -40,7 +73,7 @@ export default function Checkout() {
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color="#2C3E50" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Secure Checkout</Text>
+        <Text style={styles.headerTitle}>Checkout</Text>
         <View style={{width: 40}} /> 
       </View>
 
@@ -55,38 +88,57 @@ export default function Checkout() {
         />
 
         <Text style={styles.sectionTitle}>Payment Method</Text>
-        <View style={styles.cardContainer}>
-          <Ionicons name="card-outline" size={30} color="#27AE60" style={{marginBottom: 15}} />
-          <TextInput 
-            style={styles.input} 
-            placeholder="Card Number (e.g. 4111 1111 ...)" 
-            keyboardType="numeric"
-            placeholderTextColor="#95A5A6"
-            value={card}
-            onChangeText={setCard}
-            maxLength={16}
-          />
-          <View style={styles.row}>
+        <View style={styles.methodToggle}>
+          <TouchableOpacity 
+            style={[styles.methodBtn, paymentMethod === 'card' && styles.methodBtnActive]} 
+            onPress={() => setPaymentMethod('card')}
+          >
+            <Ionicons name="card" size={20} color={paymentMethod === 'card' ? '#FFF' : '#7F8C8D'} />
+            <Text style={[styles.methodText, paymentMethod === 'card' && styles.methodTextActive]}>Credit Card</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.methodBtn, paymentMethod === 'cod' && styles.methodBtnActive]} 
+            onPress={() => setPaymentMethod('cod')}
+          >
+            <Ionicons name="cash" size={20} color={paymentMethod === 'cod' ? '#FFF' : '#7F8C8D'} />
+            <Text style={[styles.methodText, paymentMethod === 'cod' && styles.methodTextActive]}>Cash on Delivery</Text>
+          </TouchableOpacity>
+        </View>
+
+        {paymentMethod === 'card' && (
+          <View style={styles.cardContainer}>
+            <Ionicons name="card-outline" size={30} color="#27AE60" style={{marginBottom: 15}} />
             <TextInput 
-              style={[styles.input, {flex: 1, marginRight: 10}]} 
-              placeholder="MM/YY" 
-              placeholderTextColor="#95A5A6"
-              value={expiry}
-              onChangeText={setExpiry}
-              maxLength={5}
-            />
-            <TextInput 
-              style={[styles.input, {flex: 1}]} 
-              placeholder="CVV" 
+              style={styles.input} 
+              placeholder="Card Number (e.g. 4111 1111 ...)" 
               keyboardType="numeric"
               placeholderTextColor="#95A5A6"
-              value={cvv}
-              onChangeText={setCvv}
-              secureTextEntry
-              maxLength={3}
+              value={card}
+              onChangeText={setCard}
+              maxLength={16}
             />
+            <View style={styles.row}>
+              <TextInput 
+                style={[styles.input, {flex: 1, marginRight: 10}]} 
+                placeholder="MM/YY" 
+                placeholderTextColor="#95A5A6"
+                value={expiry}
+                onChangeText={setExpiry}
+                maxLength={5}
+              />
+              <TextInput 
+                style={[styles.input, {flex: 1}]} 
+                placeholder="CVV" 
+                keyboardType="numeric"
+                placeholderTextColor="#95A5A6"
+                value={cvv}
+                onChangeText={setCvv}
+                secureTextEntry
+                maxLength={3}
+              />
+            </View>
           </View>
-        </View>
+        )}
 
         <Text style={styles.sectionTitle}>Order Summary</Text>
         <View style={styles.summaryBox}>
@@ -104,12 +156,14 @@ export default function Checkout() {
             <Text style={styles.summaryTotalVal}>${(total + 5.99).toFixed(2)}</Text>
           </View>
         </View>
+        
+        <View style={{height: 100}} />
       </ScrollView>
 
       <View style={styles.footer}>
         <TouchableOpacity style={styles.payBtn} onPress={handlePay}>
-          <Ionicons name="lock-closed" size={18} color="#FFF" style={{marginRight: 8}} />
-          <Text style={styles.payText}>Pay ${(total + 5.99).toFixed(2)}</Text>
+          <Ionicons name={paymentMethod === 'card' ? "lock-closed" : "checkmark-circle"} size={18} color="#FFF" style={{marginRight: 8}} />
+          <Text style={styles.payText}>{paymentMethod === 'card' ? 'Pay' : 'Confirm Order'} ${(total + 5.99).toFixed(2)}</Text>
         </TouchableOpacity>
       </View>
       </KeyboardAvoidingView>
@@ -125,16 +179,21 @@ const styles = StyleSheet.create({
   content: { padding: 20 },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#7F8C8D', textTransform: 'uppercase', marginBottom: 15, marginTop: 10 },
   input: { backgroundColor: '#FFF', padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#E8ECE8', fontSize: 16, color: '#2C3E50', marginBottom: 15 },
+  methodToggle: { flexDirection: 'row', backgroundColor: '#F1F1F1', borderRadius: 15, padding: 5, marginBottom: 20 },
+  methodBtn: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 12, borderRadius: 12 },
+  methodBtnActive: { backgroundColor: '#2C3E50', shadowColor: '#000', shadowOffset: {width:0, height:2}, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
+  methodText: { marginLeft: 8, fontSize: 14, fontWeight: 'bold', color: '#7F8C8D' },
+  methodTextActive: { color: '#FFF' },
   cardContainer: { backgroundColor: '#FFF', padding: 20, borderRadius: 15, shadowColor: '#000', shadowOffset: {width:0, height:2}, shadowOpacity: 0.05, shadowRadius: 5, elevation: 2, marginBottom: 20 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  summaryBox: { backgroundColor: '#FFF', padding: 20, borderRadius: 15, marginBottom: 40, shadowColor: '#000', shadowOffset: {width:0, height:2}, shadowOpacity: 0.05, shadowRadius: 5, elevation: 2 },
+  summaryBox: { backgroundColor: '#FFF', padding: 20, borderRadius: 15, marginBottom: 20, shadowColor: '#000', shadowOffset: {width:0, height:2}, shadowOpacity: 0.05, shadowRadius: 5, elevation: 2 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   summaryLabel: { fontSize: 15, color: '#7F8C8D' },
   summaryValue: { fontSize: 15, color: '#2C3E50', fontWeight: '500' },
   divider: { height: 1, backgroundColor: '#E8ECE8', marginVertical: 15 },
   summaryTotal: { fontSize: 18, color: '#2C3E50', fontWeight: 'bold' },
   summaryTotalVal: { fontSize: 18, color: '#27AE60', fontWeight: 'bold' },
-  footer: { padding: 20, paddingBottom: 30, backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: {width:0, height:-5}, shadowOpacity: 0.05, shadowRadius: 10, elevation: 10 },
+  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, paddingBottom: 30, backgroundColor: '#FFF', shadowColor: '#000', shadowOffset: {width:0, height:-5}, shadowOpacity: 0.05, shadowRadius: 10, elevation: 10 },
   payBtn: { backgroundColor: '#2C3E50', paddingVertical: 18, borderRadius: 15, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   payText: { color: '#FFF', fontSize: 18, fontWeight: 'bold' }
 });

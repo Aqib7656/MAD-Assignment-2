@@ -3,11 +3,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../../src/store/useStore';
-import { PRODUCTS } from '../../src/data/mockData';
 
 export default function Favorites() {
   const router = useRouter();
   const { favorites, toggleFavorite, addToCart } = useStore();
+  const PRODUCTS = useStore(state => state.products);
 
   const favoriteProducts = PRODUCTS.filter(p => favorites.includes(p.id));
 

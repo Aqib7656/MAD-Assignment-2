@@ -1,76 +1,52 @@
-# Dino-Flow 🍔🥗🍣🍕
+# Dino-Flow 🦖 - Professional Fullstack Restaurant App
 
-A premium, full-featured restaurant application built with React Native and Expo. Designed with a clean, high-end minimalist aesthetic, this app provides a seamless user experience from browsing to checkout.
+Dino-Flow is a premium, high-fidelity restaurant application built for **Assignment 2** using React Native (Frontend) and Node.js/Express (Backend) with a local PostgreSQL database. The app features a clean minimalist design, dynamic categories, and a real-time table reservation system.
 
-## 🌟 Key Features
+## 📁 Project Structure
 
-- **Authentication Flow:** Fully functional login, signup, and "Continue as Guest" modes.
-- **Dynamic Dashboard:** Real-time search tracking, dynamically curated category items, and beautifully styled promotion banners.
-- **Full Menu & Filtering:** A highly visual menu screen that allows dynamic filtering by category with preserved states and deep-linking integrations.
-- **Smart Shopping Cart:** Global floating cart action button, easy quantity management, and an interactive mock checkout process (with address and payment forms).
-- **Table Reservations:** A built-in real-time reservation tool with selectable dates, times, and party sizes.
-- **Favorites System:** "Like" system for menu items, automatically saved to a personalized Favorites screen.
-- **User Profile:** Manage order history, settings (with dark mode toggles), reservations, and account logouts directly from the Profile tab.
-- **Animations:** High-end entrance and transition animations powered by `react-native-reanimated`.
-- **Responsive Layouts:** Designed meticulously with `react-native-safe-area-context` to automatically avoid dynamic mobile notches and navigation gesture bars.
+This project is organized into four main components for easy setup and review:
 
-## 🚀 Tech Stack
+1.  **app folder (Frontend)**: Contains the React Native / Expo codebase, UI screens (Home, Menu, Profile, Checkout), and state management (Zustand).
+2.  **backend folder (Server)**: A Node.js and Express API server that acts as a secure middleman between the app and the database.
+3.  **database.sql file**: Contains all the SQL commands (`CREATE TABLE`, `INSERT INTO`) needed to recreate the database structure and sample data locally.
+4.  **README.md**: This file, providing project details and setup instructions.
 
-- **Framework:** [Expo](https://expo.dev/) (SDK 54) & [React Native](https://reactnative.dev/)
-- **Routing:** [Expo Router](https://docs.expo.dev/router/introduction/) (File-based navigation)
-- **State Management:** [Zustand](https://github.com/pmndrs/zustand)
-- **Animations:** `react-native-reanimated`
-- **Iconography:** `@expo/vector-icons` (Ionicons)
-- **Language:** TypeScript 
+## ✨ Features
 
-## 📂 Project Structure
+- **Cash on Delivery (COD)**: A dedicated payment flow allowing customers to place orders and pay upon arrival, with a clean UI toggle on the checkout screen.
+- **Dynamic Menu**: Real-time filtering by categories (Burgers, Pizza, Salad, Sushi) fetched directly from the SQL database.
+- **Table Reservation**: Select date, time, and guest count with confirmation alerts.
+- **Favorites System**: Keep track of your most-loved dishes.
+- **Secure Checkout**: Integrated validation for delivery addresses and payment methods.
+- **Responsive Layout**: Utilizing `SafeAreaView` to beautifully handle mobile notches and navigation bars.
 
-```text
-├── app/
-│   ├── (auth)/        # Login, Signup layouts
-│   ├── (tabs)/        # Bottom Navigation (Home, Menu, Cart, Profile)
-│   ├── booking/       # Table Reservation modal
-│   ├── checkout/      # Payment & Address secure layout
-│   ├── favorites/     # Favorited items screen
-│   ├── orders/        # Order history
-│   ├── product/       # Product details page (dynamic [id])
-│   ├── settings/      # User settings and toggles
-│   └── _layout.tsx    # Global entry point and Safe Area Wrapper
-├── assets/
-│   └── images/
-│       └── products/  # High-quality local product photography
-├── src/
-│   ├── data/          # Mock data structures (Products, Categories)
-│   └── store/         # Zustand global state (Auth, Cart, Favorites)
-```
+## 🚀 Setup Instructions
 
-## 🛠️ Installation & Getting Started
+### 1. Database Setup (PostgreSQL)
+Ensure you have PostgreSQL installed.
+1.  Open your terminal or pgAdmin.
+2.  Create a new database named `dinoflow_db`.
+3.  Execute the commands provided in the `database.sql` file at the root of the project to build the tables and insert sample data.
 
-**1. Clone the repository**
-```bash
-git clone https://github.com/your-username/dino-flow.git
-cd dino-flow
-```
+### 2. Backend Configuration
+1.  Navigate to the `backend` folder: `cd backend`.
+2.  Install dependencies: `npm install`.
+3.  Create a `.env` file in the `backend` folder and add your credentials:
+    ```env
+    DB_USER=postgres
+    DB_PASSWORD=your_password
+    DB_HOST=localhost
+    DB_PORT=5432
+    DB_NAME=dinoflow_db
+    PORT=5000
+    ```
+4.  Start the server: `node server.js`.
 
-**2. Install Dependencies**
-```bash
-npm install
-```
+### 3. Frontend App Setup
+1.  Navigate to the root directory (or remain in root): `cd ..`.
+2.  Install dependencies: `npm install`.
+3.  Start the Expo dev server: `npm start` (or `npm run web` for browser view).
+4.  Scan the QR code with **Expo Go** on your mobile device.
 
-**3. Start the application**
-```bash
-npm start
-```
-
-**4. Run on your actual device**
-- Download the "Expo Go" app on your iOS or Android device.
-- Scan the QR code presented in your terminal after starting the app.
-- *(Note: If you are on a restricted network, run `npx expo start --tunnel` instead).*
-
-**5. Run on Web (Browser)**
-```bash
-npm run web
-```
-
-## 🔮 Future Roadmap (Backend Integration)
-This prototype utilizes highly normalized mock data specifically designed for easy migration. To plug into a real database (like **Firebase** or **Supabase**), you simply need to rewrite the global functions inside `src/store/useStore.ts` to execute API requests instead of modifying the local Zustand state!
+## 🔒 Git Protection
+This project uses a `.gitignore` file to ensure that local sensitive data (like the `.env` database passwords) and heavy dependencies (`node_modules`) are never uploaded to GitHub.

@@ -10,6 +10,9 @@ interface CartItem {
 interface StoreState {
   user: { id: string; name: string; isGuest: boolean } | null;
   setUser: (user: StoreState['user']) => void;
+  categories: any[];
+  products: any[];
+  fetchMenu: () => Promise<void>;
   cart: CartItem[];
   addToCart: (product: any) => void;
   removeFromCart: (id: string, all?: boolean) => void;
@@ -22,6 +25,46 @@ export const useStore = create<StoreState>((set) => ({
   user: null,
   setUser: (user) => set({ user }),
   
+  categories: [],
+  products: [],
+  fetchMenu: async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/menu');
+      const data = await res.json();
+      
+      // The backend returns image_name and category_id. Let's map it so the frontend doesn't break
+      const mappedProducts = data.products.map((p: any) => {
+        let imageSrc;
+        switch(p.image_name) {
+          case 'burger.jpg': imageSrc = require('../../assets/images/products/burger.jpg'); break;
+          case 'bacon_burger.jpg': imageSrc = require('../../assets/images/products/bacon_burger.jpg'); break;
+          case 'chicken_sandwich.jpg': imageSrc = require('../../assets/images/products/chicken_sandwich.jpg'); break;
+          case 'pizza.jpg': imageSrc = require('../../assets/images/products/pizza.jpg'); break;
+          case 'pepperoni.jpg': imageSrc = require('../../assets/images/products/pepperoni.jpg'); break;
+          case 'salad.jpg': imageSrc = require('../../assets/images/products/salad.jpg'); break;
+          case 'caesar.jpg': imageSrc = require('../../assets/images/products/caesar.jpg'); break;
+          case 'sushi.jpg': imageSrc = require('../../assets/images/products/sushi.jpg'); break;
+          case 'salmon_sushi.jpg': imageSrc = require('../../assets/images/products/salmon_sushi.jpg'); break;
+          default: imageSrc = require('../../assets/images/products/burger.jpg');
+        }
+        
+        return {
+          id: p.id,
+          categoryId: p.category_id,
+          name: p.name,
+          description: p.description,
+          price: Number(p.price),
+          calories: p.calories,
+          image: imageSrc
+        };
+      });
+
+      set({ categories: data.categories, products: mappedProducts });
+    } catch (err) {
+      console.error('Failed to fetch menu:', err);
+    }
+  },
+
   cart: [],
   addToCart: (product) => set((state) => {
     const existing = state.cart.find(item => item.id === product.id);
