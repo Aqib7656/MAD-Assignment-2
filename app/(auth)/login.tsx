@@ -1,18 +1,52 @@
-import { View, Text, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
+import { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
+import { API_URL } from '../../src/config/api';
 
 export default function Login() {
   const router = useRouter();
   const setUser = useStore(state => state.setUser);
 
-  const handleLogin = () => {
-    setUser({ id: 'u1', name: 'John Doe', isGuest: false });
-    router.replace('/(tabs)');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      if (typeof window !== 'undefined' && window.alert) window.alert('Please enter your email and password.');
+      else Alert.alert('Error', 'Please enter your email and password.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Login failed');
+      }
+
+      setUser({ id: String(data.user.id), name: data.user.name, email: data.user.email, isGuest: false });
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      if (typeof window !== 'undefined' && window.alert) window.alert(error.message);
+      else Alert.alert('Error', error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGuestLogin = () => {
-    setUser({ id: 'guest', name: 'Guest User', isGuest: true });
+    setUser({ id: 'guest', name: 'Guest User', email: 'guest@dinoflow.com', isGuest: true });
     router.replace('/(tabs)');
   };
 
@@ -22,11 +56,11 @@ export default function Login() {
       <Text style={styles.title}>Welcome Back</Text>
       <Text style={styles.subtitle}>Sign in to continue</Text>
 
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#aaa" />
-      <TextInput style={styles.input} placeholder="Password" secureTextEntry placeholderTextColor="#aaa" />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#aaa" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+      <TextInput style={styles.input} placeholder="Password" secureTextEntry placeholderTextColor="#aaa" value={password} onChangeText={setPassword} />
 
-      <TouchableOpacity style={styles.btnPrimary} onPress={handleLogin}>
-        <Text style={styles.btnText}>Login</Text>
+      <TouchableOpacity style={styles.btnPrimary} onPress={handleLogin} disabled={loading}>
+        {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.btnText}>Login</Text>}
       </TouchableOpacity>
 
       <View style={styles.divider}>
@@ -40,7 +74,7 @@ export default function Login() {
       </TouchableOpacity>
       
       <TouchableOpacity onPress={() => router.push('/(auth)/signup')} style={{ alignItems: 'center', marginTop: 25 }}>
-        <Text style={styles.linkText}>Don't have an account? Sign up</Text>
+        <Text style={styles.linkText}>Don&apos;t have an account? Sign up</Text>
       </TouchableOpacity>
     </View>
   );

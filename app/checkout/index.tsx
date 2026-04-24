@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { API_URL } from '../../src/config/api';
 import { useStore } from '../../src/store/useStore';
 
 export default function Checkout() {
@@ -36,7 +37,7 @@ export default function Checkout() {
 
     try {
       // API call to the PostgreSQL backend
-      const response = await fetch('http://localhost:5000/api/orders', {
+      const response = await fetch(`${API_URL}/api/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -60,9 +61,10 @@ export default function Checkout() {
           { text: 'Done', onPress: () => { clearCart(); router.replace('/(tabs)'); } }
         ]);
       }
-    } catch (err) {
-      if (typeof window !== 'undefined' && window.alert) window.alert('Failed to connect to the backend server.');
-      else Alert.alert('Error', 'Failed to connect to the backend server.');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to connect to the backend server.';
+      if (typeof window !== 'undefined' && window.alert) window.alert(errorMessage);
+      else Alert.alert('Error', errorMessage);
     }
   };
 

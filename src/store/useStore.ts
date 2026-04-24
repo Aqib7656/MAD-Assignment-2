@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { API_URL } from '../config/api';
 
 interface CartItem {
   id: string;
@@ -8,7 +9,7 @@ interface CartItem {
 }
 
 interface StoreState {
-  user: { id: string; name: string; isGuest: boolean } | null;
+  user: { id: string; name: string; email: string; isGuest: boolean } | null;
   setUser: (user: StoreState['user']) => void;
   categories: any[];
   products: any[];
@@ -29,8 +30,18 @@ export const useStore = create<StoreState>((set) => ({
   products: [],
   fetchMenu: async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/menu');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // Increased to 30 seconds
+
+      console.log('Fetching menu from:', `${API_URL}/api/menu`);
+      const res = await fetch(`${API_URL}/api/menu`, { signal: controller.signal });
+      clearTimeout(timeoutId);
       const data = await res.json();
+      
+      if (!data.products) {
+        console.error('Menu data missing products array. Received:', data);
+        return;
+      }
       
       // The backend returns image_name and category_id. Let's map it so the frontend doesn't break
       const mappedProducts = data.products.map((p: any) => {

@@ -1,22 +1,35 @@
 import { Stack, useRouter, usePathname } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useStore } from '../src/store/useStore';
 import { TouchableOpacity, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
 
-export default function RootLayout() {
-  const cart = useStore(state => state.cart);
-  const fetchMenu = useStore(state => state.fetchMenu);
+// Prevent the splash screen from auto-hiding before asset loading is complete.
+SplashScreen.preventAutoHideAsync();
+
+function RootLayoutContent() {
+  const cart = useStore((state: any) => state.cart);
+  const fetchMenu = useStore((state: any) => state.fetchMenu);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    fetchMenu();
+    async function prepare() {
+      try {
+        await fetchMenu();
+      } catch (e) {
+        console.warn('Menu fetch failed:', e);
+      } finally {
+        await SplashScreen.hideAsync();
+      }
+    }
+    prepare();
   }, []);
   
-  const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  const showFab = cartItemCount > 0 && pathname !== '/cart' && pathname !== '/checkout';
+  const cartItemCount = cart.reduce((acc: number, item: any) => acc + item.quantity, 0);
+  const showFab = cartItemCount > 0 && pathname !== '/cart' && pathname !== '/checkout' && !pathname?.includes('(auth)');
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F9FBF9' }}>
@@ -35,7 +48,7 @@ export default function RootLayout() {
       {showFab && (
         <TouchableOpacity 
           style={styles.fab} 
-          onPress={() => router.push('/(tabs)/cart')}
+          onPress={() => router.push('/(tabs)/cart' as any)}
           activeOpacity={0.8}
         >
           <Ionicons name="cart" size={24} color="#FFF" />
@@ -45,6 +58,14 @@ export default function RootLayout() {
         </TouchableOpacity>
       )}
     </SafeAreaView>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <RootLayoutContent />
+    </SafeAreaProvider>
   );
 }
 

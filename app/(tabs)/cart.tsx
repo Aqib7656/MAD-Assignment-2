@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { useStore } from '../../src/store/useStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useStore } from '../../src/store/useStore';
 
 export default function Cart() {
-  const { cart, addToCart, removeFromCart, clearCart } = useStore();
+  const { cart, addToCart, removeFromCart } = useStore();
   const router = useRouter();
 
   const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
@@ -18,7 +18,7 @@ export default function Cart() {
       <View style={styles.emptyContainer}>
         <Ionicons name="cart-outline" size={80} color="#E0E0E0" />
         <Text style={styles.emptyTitle}>Your cart is empty</Text>
-        <Text style={styles.emptySubtitle}>Looks like you haven't added anything yet.</Text>
+        <Text style={styles.emptySubtitle}>Looks like you haven&apos;t added anything yet.</Text>
         <TouchableOpacity style={styles.shopBtn} onPress={() => router.push('/(tabs)/menu')}>
           <Text style={styles.shopBtnText}>Start Browsing</Text>
         </TouchableOpacity>

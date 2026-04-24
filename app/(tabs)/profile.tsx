@@ -20,7 +20,7 @@ export default function Profile() {
           <Ionicons name="person" size={40} color="#27AE60" />
         </View>
         <Text style={styles.name}>{user?.name}</Text>
-        <Text style={styles.email}>{user?.isGuest ? 'Guest Account' : 'user@example.com'}</Text>
+        <Text style={styles.email}>{user?.email}</Text>
       </View>
 
       <View style={styles.optionsList}>

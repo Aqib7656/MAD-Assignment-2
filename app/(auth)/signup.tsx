@@ -1,14 +1,49 @@
-import { View, Text, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
+import { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStore } from '../../src/store/useStore';
+import { API_URL } from '../../src/config/api';
 
 export default function Signup() {
   const router = useRouter();
   const setUser = useStore(state => state.setUser);
+  
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSignup = () => {
-    setUser({ id: 'u2', name: 'New User', isGuest: false });
-    router.replace('/(tabs)');
+  const handleSignup = async () => {
+    if (!name || !email || !password) {
+      if (typeof window !== 'undefined' && window.alert) window.alert('Please fill out all fields.');
+      else Alert.alert('Error', 'Please fill out all fields.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/api/auth/signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Signup failed');
+      }
+
+      setUser({ id: String(data.user.id), name: data.user.name, email: data.user.email, isGuest: false });
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      if (typeof window !== 'undefined' && window.alert) window.alert(error.message);
+      else Alert.alert('Error', error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -17,12 +52,12 @@ export default function Signup() {
       <Text style={styles.title}>Create Account</Text>
       <Text style={styles.subtitle}>Join us for delicious food</Text>
 
-      <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#aaa" />
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#aaa" />
-      <TextInput style={styles.input} placeholder="Password" secureTextEntry placeholderTextColor="#aaa" />
+      <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#aaa" value={name} onChangeText={setName} />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#aaa" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+      <TextInput style={styles.input} placeholder="Password" secureTextEntry placeholderTextColor="#aaa" value={password} onChangeText={setPassword} />
 
-      <TouchableOpacity style={styles.btnPrimary} onPress={handleSignup}>
-        <Text style={styles.btnText}>Sign Up</Text>
+      <TouchableOpacity style={styles.btnPrimary} onPress={handleSignup} disabled={loading}>
+        {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.btnText}>Sign Up</Text>}
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => router.push('/(auth)/login')} style={{ alignItems: 'center', marginTop: 20 }}>

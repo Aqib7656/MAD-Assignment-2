@@ -1,16 +1,21 @@
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, TextInput } from 'react-native';
-import { useStore } from '../../src/store/useStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useStore } from '../../src/store/useStore';
 
 export default function Home() {
   const user = useStore(state => state.user);
   const PRODUCTS = useStore(state => state.products);
   const CATEGORIES = useStore(state => state.categories);
+  const fetchMenu = useStore(state => state.fetchMenu);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    fetchMenu();
+  }, [fetchMenu]);
 
   const handleAddToCart = (product: any) => {
     useStore.getState().addToCart(product);
